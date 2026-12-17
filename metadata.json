@@ -1,0 +1,6 @@
+{
+  "name": "Dulce & Gourmet — Catálogo Navidad",
+  "description": "Catálogo digital de galletas artesanales decoradas a mano para Navidad por Dulce & Gourmet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

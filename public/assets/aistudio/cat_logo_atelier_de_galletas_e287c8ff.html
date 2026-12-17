@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atelier de Galletas — Catálogo Digital</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Playfair Display (Editorial) & DM Sans (Limpia/Moderna) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Librería ligera para generar códigos QR en el navegador (qrcodejs) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Configuración personalizada de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF8F5',
+                        sand: '#F2EDE4',
+                        espresso: '#2C241E',
+                        muted: '#6E6259',
+                        terracotta: '#B07D62',
+                        terracottaDark: '#96664E',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base y suavizado de fuentes */
+        body {
+            background-color: #FAF8F5;
+            color: #2C241E;
+            font-family: 'DM Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Ocultar barra de scroll en filtros horizontales en móvil */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Animación suave para la aparición de tarjetas */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in {
+            animation: fadeInUp 0.45s ease-out forwards;
+        }
+
+        /* Estilos específicos para cuando el usuario imprime el código QR */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #qr-print-area, #qr-print-area * {
+                visibility: visible;
+            }
+            #qr-print-area {
+                position: fixed;
+                left: 50%;
+                top: 40%;
+                transform: translate(-50%, -50%);
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-espresso">
+
+    <!-- 1. ENCABEZADO MINIMALISTA -->
+    <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-espresso/5">
+        <div class="max-w-5xl mx-auto px-5 py-4 flex items-center justify-between gap-4">
+            <!-- Espaciador izquierdo invisible en escritorio para centrar el título -->
+            <div class="hidden sm:block w-28"></div>
+
+            <!-- Nombre de la marca (fácil de editar) -->
+            <div class="text-left sm:text-center">
+                <h1 class="font-serif text-2xl sm:text-3xl tracking-tight text-espresso font-medium leading-tight">
+                    Atelier de Galletas
+                </h1>
+                <p class="text-[11px] sm:text-xs uppercase tracking-[0.18em] text-muted mt-0.5">
+                    Horneadas artesanalmente todos los días
+                </p>
+            </div>
+
+            <!-- Botón discreto para abrir el modal de código QR -->
+            <div class="flex justify-end sm:w-28 shrink-0">
+                <button 
+                    id="open-qr-btn"
+                    type="button"
+                    aria-label="Ver código QR del catálogo"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-espresso/15 bg-white/80 hover:bg-white hover:border-terracotta/60 text-espresso text-xs font-medium transition-all shadow-sm active:scale-95"
+                >
+                    <!-- Icono QR minimalista (SVG) -->
+                    <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                        <path d="M14 14h3v3h-3z"></path>
+                        <path d="M17 17h4v4h-4z"></path>
+                        <path d="M21 14v.01"></path>
+                        <path d="M14 21v.01"></path>
+                    </svg>
+                    <span class="hidden xs:inline">Ver QR</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-5 py-8 sm:py-12">
+        
+        <!-- Breve introducción editorial -->
+        <section class="text-center max-w-lg mx-auto mb-8 sm:mb-10">
+            <p class="text-sm sm:text-base text-muted leading-relaxed">
+                Ingredientes nobles, mantequilla de campo y el punto exacto entre borde crujiente y centro suave.
+            </p>
+        </section>
+
+        <!-- 3. FILTROS POR CATEGORÍA -->
+        <nav aria-label="Filtrar galletas por categoría" class="mb-8 sm:mb-12">
+            <div id="filter-container" class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-2">
+                <!-- Los botones se generan dinámicamente desde JS para facilitar edición -->
+            </div>
+        </nav>
+
+        <!-- 4. CUADRÍCULA DE PRODUCTOS -->
+        <section id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            <!-- Las tarjetas de galletas se renderizan aquí mediante JavaScript -->
+        </section>
+
+    </main>
+
+    <!-- 5. PIE DE PÁGINA MINIMALISTA -->
+    <footer class="border-t border-espresso/10 bg-sand/40 mt-12">
+        <div class="max-w-5xl mx-auto px-5 py-10 sm:py-12 flex flex-col items-center text-center gap-5">
+            <div>
+                <h2 class="font-serif text-xl text-espresso">Atelier de Galletas</h2>
+                <p class="text-xs sm:text-sm text-muted mt-1.5">
+                    Martes a Domingo · 10:00 a 19:30 hrs
+                </p>
+                <p class="text-xs text-muted/80 mt-0.5">
+                    Pedidos con 24 hrs de anticipación para cajas personalizadas
+                </p>
+            </div>
+
+            <!-- Botón de contacto directo a WhatsApp -->
+            <a 
+                href="https://wa.me/56912345678?text=Hola%20Atelier%20de%20Galletas%2C%20vi%20su%20cat%C3%A1logo%20y%20me%20gustar%C3%ADa%20hacer%20un%20pedido." 
+                target="_blank" 
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-espresso hover:bg-terracotta text-cream text-sm font-medium transition-colors shadow-sm active:scale-95"
+            >
+                <!-- Icono WhatsApp -->
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .08 5.38.08 11.98c0 2.11.55 4.17 1.6 5.99L0 24l6.18-1.62a11.95 11.95 0 0 0 5.88 1.5h.01c6.6 0 11.98-5.38 11.98-11.98 0-3.2-1.25-6.21-3.53-8.42zM12.07 21.85h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.45-4.44 9.87-9.91 9.87zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.19 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
+                </svg>
+                Hacer pedido por WhatsApp
+            </a>
+
+            <p class="text-[11px] text-muted/60 pt-2">
+                © <span id="current-year"></span> Atelier de Galletas · Hecho en casa con dedicación
+            </p>
+        </div>
+    </footer>
+
+    <!-- 2. MODAL DE CÓDIGO QR -->
+    <div 
+        id="qr-modal" 
+        class="fixed inset-0 z-50 hidden items-center justify-center p-5 bg-espresso/40 backdrop-blur-sm transition-opacity"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="qr-modal-title"
+    >
+        <!-- Tarjeta del modal (área imprimible) -->
+        <div id="qr-print-area" class="relative w-full max-w-sm bg-white rounded-2xl p-7 shadow-xl border border-espresso/5 text-center">
+            <!-- Botón cerrar -->
+            <button 
+                id="close-qr-btn" 
+                type="button" 
+                aria-label="Cerrar ventana QR"
+                class="no-print absolute top-4 right-4 p-2 rounded-full text-muted hover:text-espresso hover:bg-sand/60 transition-colors"
+            >
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M18 6L6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+
+            <h3 id="qr-modal-title" class="font-serif text-2xl text-espresso mt-1">
+                Atelier de Galletas
+            </h3>
+            <p class="text-xs text-muted mt-1 mb-6">
+                Escanea para abrir nuestro catálogo digital
+            </p>
+
+            <!-- Contenedor donde qrcode.js dibuja el código QR -->
+            <div class="inline-flex items-center justify-center p-4 bg-cream rounded-xl border border-espresso/10 mb-5">
+                <div id="qrcode"></div>
+            </div>
+
+            <p id="qr-url-preview" class="text-[11px] text-muted/80 truncate px-2 mb-6 no-print">
+                <!-- URL actual -->
+            </p>
+
+            <!-- Botones de acción (Imprimir / Guardar imagen) -->
+            <div class="no-print flex items-center justify-center gap-3">
+                <button 
+                    id="download-qr-btn"
+                    type="button"
+                    class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-espresso hover:bg-terracotta text-cream text-xs font-medium transition-colors"
+                >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Guardar QR
+                </button>
+                <button 
+                    id="print-qr-btn"
+                    type="button"
+                    class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-espresso/20 hover:border-espresso/40 text-espresso text-xs font-medium transition-colors bg-white"
+                >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                        <rect x="6" y="14" width="12" height="8"></rect>
+                    </svg>
+                    Imprimir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS DE DATOS E INTERACTIVIDAD -->
+    <script>
+        /**
+         * BASE DE DATOS DE PRODUCTOS
+         * Edita fácilmente nombres, descripciones, precios (en CLP), categorías e imágenes aquí.
+         */
+        const CATEGORIES = ['Todas', 'Clásicas', 'Rellenas', 'Cajas'];
+
+        const PRODUCTS = [
+            {
+                id: 1,
+                name: 'Chispas de Chocolate Belga',
+                category: 'Clásicas',
+                price: 1800,
+                description: 'Masa de mantequilla avellanada con trozos de chocolate belga 55% cacao y un toque de vainilla.',
+                image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 2,
+                name: 'Doble Chocolate & Sal de Mar',
+                category: 'Clásicas',
+                price: 2000,
+                description: 'Intensa galleta de cacao amargo con chips de chocolate semiamargo y escamas de sal de Cáhuil.',
+                image: 'https://images.unsplash.com/photo-1618923850107-d1a234d7a73a?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 3,
+                name: 'Red Velvet Rellena',
+                category: 'Rellenas',
+                price: 2200,
+                description: 'Textura aterciopelada con un suave toque de cacao y un corazón cremoso de queso crema y vainilla.',
+                image: 'https://images.unsplash.com/photo-1616541823729-00fe0aacd32c?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 4,
+                name: 'Pistacho & Frambuesa',
+                category: 'Rellenas',
+                price: 2400,
+                description: 'Masa con pistacho tostado rellena de chocolate blanco y frambuesas liofilizadas ligeramente ácidas.',
+                image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 5,
+                name: 'Limón & Jengibre',
+                category: 'Clásicas',
+                price: 1800,
+                description: 'Fresca y aromática con ralladura de limón sutil, jengibre confitado y glaseado cítrico ligero.',
+                image: 'https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 6,
+                name: 'Caja Degustación x6',
+                category: 'Cajas',
+                price: 9500,
+                description: 'Selección de 6 galletas artesanales a elección en caja minimalista lista para regalar o compartir.',
+                image: 'https://images.unsplash.com/photo-1548365328-8c6db3220e4c?auto=format&fit=crop&w=800&q=80'
+            }
+        ];
+
+        // Estado actual del filtro
+        let activeCategory = 'Todas';
+        let qrInstance = null;
+
+        /**
+         * Formatea un número a Pesos Chilenos (ej: 1800 -> $1.800 CLP)
+         */
+        function formatCLP(amount) {
+            return `$${amount.toLocaleString('es-CL')} CLP`;
+        }
+
+        /**
+         * Ilustración SVG de respaldo en caso de que alguna imagen externa falle al cargar
+         */
+        function getFallbackSVG(name) {
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+                    <rect width="400" height="300" fill="#F2EDE4"/>
+                    <circle cx="200" cy="145" r="68" fill="#D4B89B"/>
+                    <circle cx="178" cy="122" r="9" fill="#5C4033"/>
+                    <circle cx="222" cy="130" r="7" fill="#5C4033"/>
+                    <circle cx="195" cy="160" r="8" fill="#5C4033"/>
+                    <circle cx="228" cy="165" r="6" fill="#5C4033"/>
+                    <circle cx="168" cy="158" r="6" fill="#5C4033"/>
+                    <text x="200" y="250" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#6E6259">${name}</text>
+                </svg>
+            `;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        /**
+         * Renderiza los botones de filtro por categoría
+         */
+        function renderFilters() {
+            const container = document.getElementById('filter-container');
+            container.innerHTML = CATEGORIES.map(category => {
+                const isActive = category === activeCategory;
+                const classes = isActive
+                    ? 'bg-espresso text-cream border-espresso shadow-sm'
+                    : 'bg-white/70 text-muted border-espresso/15 hover:border-terracotta/50 hover:text-espresso';
+                
+                return `
+                    <button
+                        type="button"
+                        data-category="${category}"
+                        class="filter-btn shrink-0 px-5 py-2 rounded-full text-xs sm:text-sm font-medium border transition-all duration-200 ${classes}"
+                    >
+                        ${category}
+                    </button>
+                `;
+            }).join('');
+
+            // Escuchar clics en cada botón de filtro
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeCategory = btn.dataset.category;
+                    renderFilters();
+                    renderProducts();
+                });
+            });
+        }
+
+        /**
+         * Renderiza la cuadrícula de productos filtrada
+         */
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const filtered = activeCategory === 'Todas'
+                ? PRODUCTS
+                : PRODUCTS.filter(p => p.category === activeCategory);
+
+            grid.innerHTML = filtered.map((product, index) => `
+                <article 
+                    class="animate-fade-in group bg-white rounded-2xl overflow-hidden border border-espresso/5 shadow-[0_2px_12px_rgba(44,36,30,0.03)] hover:shadow-[0_8px_24px_rgba(44,36,30,0.07)] transition-all duration-300 flex flex-col"
+                    style="animation-delay: ${index * 55}ms"
+                >
+                    <!-- Imagen con proporción 4:3 limpia -->
+                    <div class="relative aspect-[4/3] w-full overflow-hidden bg-sand">
+                        <img 
+                            src="${product.image}" 
+                            alt="${product.name}"
+                            loading="lazy"
+                            class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+                            onerror="this.onerror=null; this.src='${getFallbackSVG(product.name)}';"
+                        >
+                        <!-- Etiqueta sutil de categoría -->
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-cream/90 backdrop-blur-sm text-[10px] uppercase tracking-wider font-medium text-espresso/80">
+                            ${product.category}
+                        </span>
+                    </div>
+
+                    <!-- Información del producto -->
+                    <div class="p-5 flex-1 flex flex-col">
+                        <div class="flex items-start justify-between gap-3 mb-2">
+                            <h3 class="font-serif text-lg sm:text-xl text-espresso leading-snug">
+                                ${product.name}
+                            </h3>
+                        </div>
+                        
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed line-clamp-2 mb-5">
+                            ${product.description}
+                        </p>
+
+                        <!-- Precio alineado al fondo -->
+                        <div class="mt-auto pt-3.5 border-t border-espresso/5 flex items-center justify-between">
+                            <span class="text-sm sm:text-base font-medium text-terracotta tracking-tight">
+                                ${formatCLP(product.price)}
+                            </span>
+                            <span class="text-[11px] text-muted/70">
+                                Artesanal
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        /**
+         * Inicializa y controla el modal del Código QR
+         */
+        function initQRModal() {
+            const modal = document.getElementById('qr-modal');
+            const openBtn = document.getElementById('open-qr-btn');
+            const closeBtn = document.getElementById('close-qr-btn');
+            const printBtn = document.getElementById('print-qr-btn');
+            const downloadBtn = document.getElementById('download-qr-btn');
+            const qrContainer = document.getElementById('qrcode');
+            const urlPreview = document.getElementById('qr-url-preview');
+
+            function generateQR() {
+                const currentUrl = window.location.href;
+                urlPreview.textContent = currentUrl;
+                qrContainer.innerHTML = '';
+
+                try {
+                    qrInstance = new QRCode(qrContainer, {
+                        text: currentUrl,
+                        width: 180,
+                        height: 180,
+                        colorDark: '#2C241E',
+                        colorLight: '#FAF8F5',
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } catch (err) {
+                    qrContainer.innerHTML = '<p class="text-xs text-muted p-4">No se pudo generar el código QR en este entorno.</p>';
+                }
+            }
+
+            function openModal() {
+                generateQR();
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+
+            openBtn.addEventListener('click', openModal);
+            closeBtn.addEventListener('click', closeModal);
+
+            // Cerrar al hacer clic fuera de la tarjeta
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            // Cerrar con tecla Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+
+            // Imprimir código QR
+            printBtn.addEventListener('click', () => {
+                window.print();
+            });
+
+            // Descargar código QR como imagen PNG
+            downloadBtn.addEventListener('click', () => {
+                const canvas = qrContainer.querySelector('canvas');
+                const img = qrContainer.querySelector('img');
+                let dataUrl = '';
+
+                if (canvas) {
+                    dataUrl = canvas.toDataURL('image/png');
+                } else if (img && img.src) {
+                    dataUrl = img.src;
+                }
+
+                if (dataUrl) {
+                    const link = document.createElement('a');
+                    link.download = 'QR-Atelier-de-Galletas.png';
+                    link.href = dataUrl;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+            });
+        }
+
+        // Inicialización al cargar el documento
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            renderFilters();
+            renderProducts();
+            initQRModal();
+        });
+    </script>
+</body>
+</html>

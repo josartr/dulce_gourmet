@@ -3,18 +3,166 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dulce &amp; Gourmet — Catálogo Navidad</title>
+    <title>Dulce &amp; Gourmet — Catálogo Navidad de Galletas</title>
     <meta
       name="description"
-      content="Catálogo digital de galletas artesanales decoradas a mano para Navidad por Dulce &amp; Gourmet."
+      content="Descubre los diseños y precios de galletas navideñas decoradas a mano por Dulce &amp; Gourmet. Individuales y cajas regalo listas para pedir por WhatsApp."
     />
-    <meta property="og:title" content="Dulce &amp; Gourmet — Catálogo Navidad" />
+    <meta name="theme-color" content="#6F4D60" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="%OG_BASE_URL%/" />
+
+    <!-- OpenGraph (WhatsApp, Instagram, Facebook, LinkedIn, iMessage) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:site_name" content="Dulce &amp; Gourmet" />
+    <meta property="og:url" content="%OG_BASE_URL%/" />
+    <meta
+      property="og:title"
+      content="Dulce &amp; Gourmet — Catálogo Navidad de Galletas"
+    />
     <meta
       property="og:description"
-      content="Galletas de mantequilla y jengibre decoradas artesanalmente en glaseado real para regalar esta Navidad."
+      content="Descubre los diseños y precios de galletas navideñas decoradas a mano por Dulce &amp; Gourmet. Individuales y cajas regalo listas para pedir por WhatsApp."
     />
-    <meta property="og:type" content="website" />
+    <meta property="og:image" content="%OG_BASE_URL%/og-navidad.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Colección navideña de galletas decoradas a mano por Dulce &amp; Gourmet"
+    />
+
+    <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Dulce &amp; Gourmet — Catálogo Navidad de Galletas"
+    />
+    <meta
+      name="twitter:description"
+      content="Diseños y precios de galletas navideñas decoradas a mano en glaseado real por Dulce &amp; Gourmet."
+    />
+    <meta name="twitter:image" content="%OG_BASE_URL%/og-navidad.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Colección navideña de galletas decoradas a mano por Dulce &amp; Gourmet"
+    />
+
+    <!-- Schema.org Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Bakery",
+        "name": "Dulce & Gourmet",
+        "description": "Repostería artesanal especializada en galletas de mantequilla decoradas a mano en glaseado real para Navidad.",
+        "telephone": "+56942778818",
+        "priceRange": "$2.500 - $15.900 CLP",
+        "image": "%OG_BASE_URL%/og-navidad.jpg",
+        "url": "%OG_BASE_URL%/",
+        "openingHours": "Mo-Sa 09:30-19:30",
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Catálogo Navidad 2026 — Galletas Decoradas",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product",
+                "name": "Casita Dulce & Gourmet Bakery"
+              },
+              "price": "3500",
+              "priceCurrency": "CLP"
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product",
+                "name": "Muñeco de Jengibre Clásico"
+              },
+              "price": "2500",
+              "priceCurrency": "CLP"
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product",
+                "name": "Reno Rodolfo"
+              },
+              "price": "2500",
+              "priceCurrency": "CLP"
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product",
+                "name": "Pino Navideño con Lazo"
+              },
+              "price": "2600",
+              "priceCurrency": "CLP"
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product",
+                "name": "Chaleco Navideño Tejido"
+              },
+              "price": "2800",
+              "priceCurrency": "CLP"
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product",
+                "name": "Dúo Santa & Bota Navideña"
+              },
+              "price": "4900",
+              "priceCurrency": "CLP"
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product",
+                "name": "Campana Botánica Roja"
+              },
+              "price": "2800",
+              "priceCurrency": "CLP"
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product",
+                "name": "Campana Bastones de Caramelo"
+              },
+              "price": "2800",
+              "priceCurrency": "CLP"
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product",
+                "name": "Esfera Escocesa Tartán"
+              },
+              "price": "2500",
+              "priceCurrency": "CLP"
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product",
+                "name": "Caja Surtida Dulce & Gourmet (6 unidades)"
+              },
+              "price": "15900",
+              "priceCurrency": "CLP"
+            }
+          ]
+        }
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

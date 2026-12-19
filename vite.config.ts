@@ -5,10 +5,18 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const ogBaseUrl = (process.env.APP_URL || '').replace(/\/+$/, '');
+
   return {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'inject-social-meta-base-url',
+        transformIndexHtml(html: string): string {
+          return html.replace(/%OG_BASE_URL%/g, ogBaseUrl);
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

@@ -1,3 +1,5 @@
+export type PageView = 'catalogo' | 'nosotros' | 'contacto';
+
 export type Category = 'Todas' | 'Individuales' | 'Cajas Surtidas';
 
 export interface Product {
@@ -23,6 +25,17 @@ export interface CartItem {
   quantity: number;
 }
 
+export interface QuoteFormData {
+  inquiryType: 'cotizacion' | 'consulta';
+  name: string;
+  email: string;
+  phone: string;
+  orderType: string;
+  quantity: string;
+  eventDate: string;
+  message: string;
+}
+
 export const PACKAGING_IMAGES = {
   individual: '/src/assets/images/empaque_casita_bakery_1797715592970.jpg',
   giftBox: '/src/assets/images/empaque_caja_regalo_real_1797715167734.jpg',
@@ -33,11 +46,13 @@ export const BRAND_INFO = {
   seasonLabel: 'Edición Navidad 2026',
   logoUrl: '/assets/aistudio/WhatsApp_Image_2026-12-14_at_22.34.16_aca6510e.jpeg',
   heroImage: '/src/assets/images/cookie_coleccion_dulce_gourmet_1797475919939.jpg',
+  aboutImage: '/src/assets/images/nosotros_taller_familiar_1797718517381.jpg',
   whatsappNumber: '56942778818',
   whatsappDisplay: '+56 9 4277 8818',
+  email: 'dulceygourmet03@gmail.com',
   schedule: 'Lunes a Sábado · 09:30 a 19:30 hrs',
-  leadTimeNote: 'Galletas decoradas a mano · Consultas y reservas por WhatsApp',
-  locationNote: 'Repostería artesanal',
+  leadTimeNote: 'Emprendimiento familiar de repostería artesanal',
+  locationNote: 'Hecho en familia con dedicación',
 } as const;
 
 export const CATEGORIES: Category[] = [

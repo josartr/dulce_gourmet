@@ -12,6 +12,8 @@ export interface Product {
   shelfLife: string;
   packaging: string;
   image: string;
+  packagingImage: string;
+  packagingCaption: string;
   featured?: boolean;
   editionNote?: string;
 }
@@ -20,6 +22,11 @@ export interface CartItem {
   product: Product;
   quantity: number;
 }
+
+export const PACKAGING_IMAGES = {
+  individual: '/src/assets/images/empaque_casita_bakery_1797715592970.jpg',
+  giftBox: '/src/assets/images/empaque_caja_regalo_real_1797715167734.jpg',
+} as const;
 
 export const BRAND_INFO = {
   name: 'Dulce & Gourmet',
@@ -39,7 +46,29 @@ export const CATEGORIES: Category[] = [
   'Cajas Surtidas',
 ];
 
+const INDIVIDUAL_PACKAGING_CAPTION =
+  'Entrega individual en bolsa cristal termosellada con cinta satinada ciruela y etiqueta Dulce & Gourmet.';
+
 export const PRODUCTS: Product[] = [
+  {
+    id: 'casita-dulce-gourmet-bakery',
+    name: 'Casita Dulce & Gourmet Bakery',
+    category: 'Individuales',
+    presentation: '1 unidad · 11 cm',
+    price: 3500,
+    shortDescription:
+      'Nuestra fachada insignia en rosa pastel y blanco nieve con toldo a rayas, corona navideña y letrero Bakery.',
+    fullDescription:
+      'Pieza protagonista de la colección de Navidad. Reúne detalles en relieve de glaseado real: techo nevado con guirnalda verde, toldo rojo y blanco, puerta rosada con corona y el letrero Dulce y Gourmet Bakery.',
+    flavorNotes: 'Masa de mantequilla artesanal con extracto natural de vainilla.',
+    shelfLife: '15 días en empaque sellado a temperatura ambiente.',
+    packaging: 'Bolsa cristal individual con cinta satinada y tarjeta de marca.',
+    image: '/src/assets/images/cookie_casita_bakery_real_1797715161472.jpg',
+    packagingImage: '/src/assets/images/empaque_casita_bakery_1797715592970.jpg',
+    packagingCaption: INDIVIDUAL_PACKAGING_CAPTION,
+    featured: true,
+    editionNote: 'Edición firma',
+  },
   {
     id: 'muneco-jengibre',
     name: 'Muñeco de Jengibre Clásico',
@@ -52,8 +81,10 @@ export const PRODUCTS: Product[] = [
       'Nuestro clásico muñeco navideño en glaseado real tono caramelo, mejillas rosadas, delicado lazo verde oliva al cuello y bordes ondulados en blanco nieve.',
     flavorNotes: 'Masa de mantequilla natural con toque suave de vainilla y especias dulces.',
     shelfLife: '15 días en empaque sellado a temperatura ambiente.',
-    packaging: 'Bolsa individual termosellada lista para regalar.',
+    packaging: 'Bolsa cristal individual con cinta satinada y tarjeta Dulce & Gourmet.',
     image: '/src/assets/images/cookie_muneco_jengibre_real_1797475922321.jpg',
+    packagingImage: '/src/assets/images/empaque_bolsa_individual_real_1797715166125.jpg',
+    packagingCaption: INDIVIDUAL_PACKAGING_CAPTION,
     featured: true,
     editionNote: 'Favorita',
   },
@@ -69,9 +100,63 @@ export const PRODUCTS: Product[] = [
       'Diseño cálido y expresivo en glaseado suave color crema y caramelo, con detalle blanco en la frente, astas pintadas a mano y nariz roja en relieve.',
     flavorNotes: 'Mantequilla sin sal y extracto natural de vainilla.',
     shelfLife: '15 días en empaque individual termosellado.',
-    packaging: 'Bolsa individual termosellada.',
+    packaging: 'Bolsa cristal individual con cinta satinada y etiqueta de marca.',
     image: '/src/assets/images/cookie_reno_rodolfo_real_1797475921739.jpg',
-    featured: true,
+    packagingImage: '/src/assets/images/empaque_reno_rodolfo_1797715592223.jpg',
+    packagingCaption: INDIVIDUAL_PACKAGING_CAPTION,
+  },
+  {
+    id: 'pino-navideno-lazo',
+    name: 'Pino Navideño con Lazo',
+    category: 'Individuales',
+    presentation: '1 unidad · 10 cm',
+    price: 2600,
+    shortDescription:
+      'Pino texturizado en verde bosque con hojas en relieve, tronco rústico y delicado lazo rojo navideño.',
+    fullDescription:
+      'Elaborado con técnica de manga fina para dar volumen a cada rama verde, coronado con un fino lazo rojo caído y diminutas perlas festivas.',
+    flavorNotes: 'Masa de mantequilla dorada con notas suaves de vainilla.',
+    shelfLife: '15 días en empaque individual sellado.',
+    packaging: 'Bolsa cristal individual con cinta satinada y etiqueta Dulce & Gourmet.',
+    image: '/src/assets/images/cookie_pino_lazo_real_1797715161837.jpg',
+    packagingImage: '/src/assets/images/empaque_pino_lazo_1797715594129.jpg',
+    packagingCaption: INDIVIDUAL_PACKAGING_CAPTION,
+  },
+  {
+    id: 'chaleco-navideno-tejido',
+    name: 'Chaleco Navideño Tejido',
+    category: 'Individuales',
+    presentation: '1 unidad · 9 cm',
+    price: 2800,
+    shortDescription:
+      'Suéter en rojo carmesí con mangas a rayas verde oliva, puños tejidos en blanco y arbolito central.',
+    fullDescription:
+      'Inspirado en los clásicos suéteres tejidos de invierno, combina relieve acanalado en cuello y puños con un arbolito delineado a mano y chispas festivas.',
+    flavorNotes: 'Masa de mantequilla artesanal y glaseado real sabor vainilla.',
+    shelfLife: '15 días en empaque sellado a temperatura ambiente.',
+    packaging: 'Bolsa cristal individual con cinta satinada y tarjeta de marca.',
+    image: '/src/assets/images/cookie_chaleco_navideno_real_1797715162487.jpg',
+    packagingImage: '/src/assets/images/empaque_chaleco_navideno_1797715595522.jpg',
+    packagingCaption: INDIVIDUAL_PACKAGING_CAPTION,
+  },
+  {
+    id: 'duo-santa-bota',
+    name: 'Dúo Santa & Bota Navideña',
+    category: 'Individuales',
+    presentation: 'Set de 2 unidades',
+    price: 4900,
+    shortDescription:
+      'Rostro de Viejito Pascuero con barba en relieve junto a bota navideña roja con puño nevado y parche cosido.',
+    fullDescription:
+      'Par clásico ideal para regalar: incluye a Santa con gorro texturizado y la bota en rojo mate con detalle verde oliva pespunteado a mano.',
+    flavorNotes: 'Mantequilla artesanal y vainilla natural.',
+    shelfLife: '15 días en empaque individual sellado.',
+    packaging: 'Cada galleta se entrega sellada individualmente en bolsa cristal con lazo.',
+    image: '/src/assets/images/cookie_santa_bota_real_1797715163509.jpg',
+    packagingImage: '/src/assets/images/empaque_santa_bota_1797715594964.jpg',
+    packagingCaption:
+      'Cada galleta del dúo viene sellada en su propia bolsa cristal con cinta satinada ciruela y etiqueta Dulce & Gourmet.',
+    editionNote: 'Set x2',
   },
   {
     id: 'campana-botanica-roja',
@@ -85,9 +170,10 @@ export const PRODUCTS: Product[] = [
       'Elegante campana navideña de base rojo intenso con suaves destellos rosados, tres ramas de follaje en relieve verde oliva y lazo superior en rosa pálido.',
     flavorNotes: 'Masa de mantequilla artesanal con sutil aroma a vainilla.',
     shelfLife: '15 días en empaque sellado.',
-    packaging: 'Bolsa individual termosellada.',
+    packaging: 'Bolsa cristal individual con cinta satinada y tarjeta Dulce & Gourmet.',
     image: '/src/assets/images/cookie_campana_botanica_real_1797475923908.jpg',
-    editionNote: 'Edición especial',
+    packagingImage: '/src/assets/images/empaque_campana_botanica_1797715594950.jpg',
+    packagingCaption: INDIVIDUAL_PACKAGING_CAPTION,
   },
   {
     id: 'campana-bastones-caramelo',
@@ -101,8 +187,10 @@ export const PRODUCTS: Product[] = [
       'Campana luminosa en blanco marfil con dos bastones de caramelo pintados en rojo y rosa, coronada por un lazo fino y lunares festivos.',
     flavorNotes: 'Mantequilla artesanal y glaseado real con notas suaves de limón.',
     shelfLife: '15 días en empaque individual sellado.',
-    packaging: 'Bolsa individual termosellada.',
+    packaging: 'Bolsa cristal individual con cinta satinada y etiqueta de marca.',
     image: '/src/assets/images/cookie_campana_bastones_real_1797475925098.jpg',
+    packagingImage: '/src/assets/images/empaque_campana_bastones_1797715817048.jpg',
+    packagingCaption: INDIVIDUAL_PACKAGING_CAPTION,
   },
   {
     id: 'esfera-escocesa-tartan',
@@ -116,23 +204,28 @@ export const PRODUCTS: Product[] = [
       'Inspirada en los textiles clásicos de invierno, combina una base rojo mate con líneas cruzadas precisas en blanco nieve y verde oliva.',
     flavorNotes: 'Masa de mantequilla dorada y vainilla natural.',
     shelfLife: '15 días en empaque sellado.',
-    packaging: 'Bolsa individual termosellada.',
+    packaging: 'Bolsa cristal individual con cinta satinada y tarjeta de marca.',
     image: '/src/assets/images/cookie_esfera_tartan_real_1797475927215.jpg',
+    packagingImage: '/src/assets/images/empaque_esfera_tartan_1797715817314.jpg',
+    packagingCaption: INDIVIDUAL_PACKAGING_CAPTION,
   },
   {
     id: 'coleccion-surtida-dulce-gourmet',
     name: 'Caja Surtida Dulce & Gourmet',
     category: 'Cajas Surtidas',
-    presentation: '6 unidades surtidas',
+    presentation: 'Caja 6 unidades surtidas',
     price: 15900,
     shortDescription:
-      'Selección variada con casitas navideñas, pinos, chalecos, Santa, muñecos de jengibre y fachada Bakery.',
+      'Selección variada lista para regalar con 6 diseños emblemáticos sellados individualmente en caja marfil con lazo.',
     fullDescription:
-      'Nuestra colección más completa para regalar o compartir en la mesa de Nochebuena. Incluye diseños exclusivos de temporada hechos a mano según disponibilidad del taller.',
+      'Nuestra caja de presentación reúne 6 diseños navideños pintados a mano (incluyendo nuestra fachada Bakery, casita de invierno, pino, muñeco de jengibre, Santa y bota) envueltos uno a uno en bolsa cristal dentro de caja marfil con papel seda, cinta satinada y tarjeta.',
     flavorNotes: 'Surtido de masa de mantequilla vainilla y masa especiada suave.',
     shelfLife: '15 días en caja de presentación con empaque individual.',
-    packaging: 'Caja de regalo con papel seda, cinta natural y tarjeta navideña.',
+    packaging: 'Caja rígida marfil, papel seda blanco, cinta satinada ciruela y tarjeta navideña.',
     image: '/src/assets/images/cookie_coleccion_dulce_gourmet_1797475919939.jpg',
+    packagingImage: '/src/assets/images/empaque_caja_regalo_real_1797715167734.jpg',
+    packagingCaption:
+      'Caja rígida marfil con papel seda, 6 galletas selladas individualmente, lazo satinado ciruela y tarjeta navideña.',
     featured: true,
     editionNote: 'Más solicitada',
   },

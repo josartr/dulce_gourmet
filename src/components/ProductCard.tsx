@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Package, Plus } from 'lucide-react';
 import { formatCLP, type Product } from '../data/catalog';
 
 interface ProductCardProps {
   product: Product;
   quantity: number;
-  onSelect: (product: Product) => void;
+  onSelect: (product: Product, initialTab?: 'design' | 'packaging') => void;
   onAdd: (product: Product) => void;
   onUpdateQuantity: (productId: string, quantity: number) => void;
 }
@@ -23,7 +23,7 @@ export function ProductCard({
     <article className="group bg-white rounded-xl overflow-hidden border border-[#E4DFDA] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(38,29,34,0.06)] flex flex-col">
       <button
         type="button"
-        onClick={() => onSelect(product)}
+        onClick={() => onSelect(product, 'design')}
         aria-label={`Ver detalles de ${product.name}`}
         className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFECE8] block text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6F4D60] cursor-pointer"
       >
@@ -62,7 +62,7 @@ export function ProductCard({
 
         <button
           type="button"
-          onClick={() => onSelect(product)}
+          onClick={() => onSelect(product, 'design')}
           className="text-left mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F4D60] rounded cursor-pointer"
         >
           <h3 className="font-serif text-xl text-[#261D22] leading-snug group-hover:text-[#6F4D60] transition-colors">
@@ -70,9 +70,20 @@ export function ProductCard({
           </h3>
         </button>
 
-        <p className="mt-2 text-sm text-[#665B61] leading-relaxed line-clamp-2 mb-5">
+        <p className="mt-2 text-sm text-[#665B61] leading-relaxed line-clamp-2">
           {product.shortDescription}
         </p>
+
+        <div className="mt-3 mb-5">
+          <button
+            type="button"
+            onClick={() => onSelect(product, 'packaging')}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#665B61] hover:text-[#6F4D60] transition-colors underline underline-offset-4 decoration-[#E4DFDA] hover:decoration-[#6F4D60] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F4D60] rounded"
+          >
+            <Package className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Ver empaque real</span>
+          </button>
+        </div>
 
         <div className="mt-auto pt-4 border-t border-[#E4DFDA] flex items-center justify-between gap-3">
           <span className="text-base font-semibold text-[#6F4D60] tabular-nums">

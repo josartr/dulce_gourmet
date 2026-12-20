@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Minus, Plus, ShoppingBag } from 'lucide-react';
 import {
   CATEGORIES,
   PACKAGING_IMAGES,
@@ -19,14 +19,89 @@ import { AboutPage } from './components/AboutPage';
 import { ContactPage } from './components/ContactPage';
 import { Footer } from './components/Footer';
 
+const CART_STORAGE_KEY = 'dulceygourmet_cart_v1';
+const VALID_PRODUCT_IDS = new Set(PRODUCTS.map((p) => p.id));
+
+const PAGE_PATHS: Record<PageView, string> = {
+  catalogo: '/',
+  nosotros: '/nosotros',
+  contacto: '/contacto',
+};
+
+const PAGE_TITLES: Record<PageView, string> = {
+  catalogo: 'Dulce & Gourmet — Catálogo Navidad de Galletas',
+  nosotros: 'Nosotros — Dulce & Gourmet',
+  contacto: 'Contacto y Cotizaciones — Dulce & Gourmet',
+};
+
+function getPageFromPath(pathname: string): PageView {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  if (normalized === '/nosotros') return 'nosotros';
+  if (normalized === '/contacto') return 'contacto';
+  return 'catalogo';
+}
+
+function loadSavedCart(): Record<string, number> {
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {};
+    }
+    const sanitized: Record<string, number> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (
+        VALID_PRODUCT_IDS.has(key) &&
+        typeof value === 'number' &&
+        Number.isInteger(value) &&
+        value > 0 &&
+        value <= 999
+      ) {
+        sanitized[key] = value;
+      }
+    }
+    return sanitized;
+  } catch {
+    return {};
+  }
+}
+
 export default function App() {
-  const [activePage, setActivePage] = useState<PageView>('catalogo');
+  const [activePage, setActivePage] = useState<PageView>(() =>
+    getPageFromPath(window.location.pathname)
+  );
   const [activeCategory, setActiveCategory] = useState<Category>('Todas');
-  const [cart, setCart] = useState<Record<string, number>>({});
+  const [cart, setCart] = useState<Record<string, number>>(loadSavedCart);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [modalInitialTab, setModalInitialTab] = useState<'design' | 'packaging'>('design');
   const [boxPreviewView, setBoxPreviewView] = useState<'packaging' | 'design'>('packaging');
   const [isOrderOpen, setIsOrderOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (Object.keys(cart).length === 0) {
+        window.localStorage.removeItem(CART_STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      }
+    } catch {
+      // Ignore storage quota or private-browsing restrictions
+    }
+  }, [cart]);
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[activePage];
+  }, [activePage]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setActivePage(getPageFromPath(window.location.pathname));
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const individualProducts = useMemo(
     () => PRODUCTS.filter((p) => p.category === 'Individuales'),
@@ -56,7 +131,20 @@ export default function App() {
     [cart]
   );
 
+  const cartSubtotal = useMemo(
+    () =>
+      cartItems.reduce(
+        (sum, item) => sum + item.product.price * item.quantity,
+        0
+      ),
+    [cartItems]
+  );
+
   const handleNavigate = (page: PageView) => {
+    const targetPath = PAGE_PATHS[page];
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({ page }, '', targetPath);
+    }
     setActivePage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -107,7 +195,11 @@ export default function App() {
   const giftBoxQty = giftBoxProduct ? cart[giftBoxProduct.id] ?? 0 : 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F6] text-[#261D22]">
+    <div
+      className={`min-h-screen flex flex-col bg-[#FAF8F6] text-[#261D22] ${
+        totalItems > 0 ? 'pb-20 md:pb-0' : ''
+      }`}
+    >
       <Header
         activePage={activePage}
         totalItems={totalItems}
@@ -426,6 +518,34 @@ export default function App() {
         onUpdateQuantity={handleUpdateQuantity}
         onClear={handleClearCart}
       />
+
+      {totalItems > 0 && !isOrderOpen && !selectedProduct && (
+        <div
+          role="region"
+          aria-label="Resumen rápido de tu pedido"
+          className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-[#E4DFDA] bg-white/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(38,29,34,0.08)]"
+        >
+          <div className="px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs text-[#665B61] tabular-nums">
+                {totalItems} {totalItems === 1 ? 'producto' : 'productos'} en tu pedido
+              </p>
+              <p className="text-base font-semibold text-[#261D22] tabular-nums leading-tight mt-0.5">
+                {formatCLP(cartSubtotal)}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsOrderOpen(true)}
+              className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#6F4D60] hover:bg-[#563949] text-white text-sm font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#6F4D60] cursor-pointer"
+            >
+              <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Ver pedido</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

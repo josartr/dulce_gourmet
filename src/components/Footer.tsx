@@ -1,4 +1,4 @@
-import { Mail, MessageCircle } from 'lucide-react';
+import { Instagram, Mail, MessageCircle } from 'lucide-react';
 import {
   BRAND_INFO,
   buildOrderSummaryText,
@@ -42,6 +42,16 @@ export function Footer({ cartItems, onNavigate }: FooterProps) {
           >
             <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>WhatsApp {BRAND_INFO.whatsappDisplay}</span>
+          </a>
+
+          <a
+            href={BRAND_INFO.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border border-[#E4DFDA] bg-white hover:border-[#6F4D60]/45 hover:text-[#6F4D60] text-[#261D22] text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F4D60]"
+          >
+            <Instagram className="w-4 h-4 text-[#6F4D60] shrink-0" aria-hidden="true" />
+            <span>{BRAND_INFO.instagramHandle}</span>
           </a>
 
           <a

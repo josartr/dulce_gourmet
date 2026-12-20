@@ -50,6 +50,8 @@ export const BRAND_INFO = {
   whatsappNumber: '56942778818',
   whatsappDisplay: '+56 9 4277 8818',
   email: 'dulceygourmet03@gmail.com',
+  instagramHandle: '@dulceygourmet',
+  instagramUrl: 'https://www.instagram.com/dulceygourmet/',
   schedule: 'Lunes a Sábado · 09:30 a 19:30 hrs',
   leadTimeNote: 'Emprendimiento familiar de repostería artesanal',
   locationNote: 'Hecho en familia con dedicación',

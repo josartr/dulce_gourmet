@@ -1,5 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { Check, Copy, Mail, MessageCircle, Send } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  Instagram,
+  Loader2,
+  Mail,
+  MessageCircle,
+  Send,
+} from 'lucide-react';
 import {
   BRAND_INFO,
   buildWhatsAppUrl,
@@ -56,8 +65,14 @@ function buildQuoteBody(data: QuoteFormData): string {
   return lines.join('\n');
 }
 
+type DeliveryState = 'idle' | 'sent' | 'manual';
+
 export function ContactPage() {
   const [form, setForm] = useState<QuoteFormData>(INITIAL_FORM);
+  const [honeypot, setHoneypot] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [deliveryState, setDeliveryState] = useState<DeliveryState>('idle');
   const [submittedData, setSubmittedData] = useState<QuoteFormData | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
@@ -71,14 +86,62 @@ export function ContactPage() {
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) return;
-    setSubmittedData({ ...form });
+    setFormError(null);
+
+    const trimmedName = form.name.trim();
+    const trimmedEmail = form.email.trim();
+    const trimmedMessage = form.message.trim();
+
+    if (trimmedName.length < 2 || !trimmedEmail || trimmedMessage.length < 5) {
+      setFormError('Por favor completa tu nombre, correo y detalle del mensaje.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...form,
+          website: honeypot,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => ({}))) as {
+        sent?: boolean;
+        configured?: boolean;
+        error?: string;
+      };
+
+      if (response.status === 400 || response.status === 429) {
+        setFormError(
+          payload.error || 'Revisa los datos ingresados e intenta nuevamente.'
+        );
+        return;
+      }
+
+      setSubmittedData({ ...form });
+      if (response.ok && payload.sent) {
+        setDeliveryState('sent');
+      } else {
+        setDeliveryState('manual');
+      }
+    } catch {
+      setSubmittedData({ ...form });
+      setDeliveryState('manual');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
     setSubmittedData(null);
+    setDeliveryState('idle');
+    setFormError(null);
+    setHoneypot('');
     setForm(INITIAL_FORM);
   };
 
@@ -136,6 +199,24 @@ export function ContactPage() {
                       aria-hidden="true"
                     />
                     <span>{BRAND_INFO.whatsappDisplay}</span>
+                  </a>
+                </dd>
+              </div>
+
+              <div className="py-4">
+                <dt className="text-xs font-medium text-[#665B61]">Instagram</dt>
+                <dd className="mt-1">
+                  <a
+                    href={BRAND_INFO.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 font-medium text-[#261D22] hover:text-[#6F4D60] transition-colors"
+                  >
+                    <Instagram
+                      className="w-4 h-4 text-[#6F4D60] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{BRAND_INFO.instagramHandle}</span>
                   </a>
                 </dd>
               </div>
@@ -202,64 +283,131 @@ export function ContactPage() {
               {submittedData ? (
                 <div className="py-4 space-y-6">
                   <div>
-                    <p className="text-xs font-medium text-[#6F4D60]">
-                      Solicitud preparada
-                    </p>
+                    <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6F4D60]">
+                      {deliveryState === 'sent' && (
+                        <CheckCircle2
+                          className="w-4 h-4 text-[#5E9E91] shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>
+                        {deliveryState === 'sent'
+                          ? 'Enviado correctamente'
+                          : 'Solicitud preparada'}
+                      </span>
+                    </div>
                     <h2 className="font-serif text-2xl sm:text-3xl text-[#261D22] mt-1.5">
                       Gracias, {submittedData.name.trim()}
                     </h2>
-                    <p className="mt-2 text-sm text-[#665B61] leading-relaxed">
-                      Preparamos el resumen de tu{' '}
-                      {submittedData.inquiryType === 'cotizacion'
-                        ? 'cotización'
-                        : 'consulta'}{' '}
-                      dirigido a{' '}
-                      <span className="font-medium text-[#261D22]">
-                        {BRAND_INFO.email}
-                      </span>
-                      . Elige cómo prefieres enviarlo ahora:
-                    </p>
+                    {deliveryState === 'sent' ? (
+                      <p className="mt-2 text-sm text-[#665B61] leading-relaxed">
+                        Tu{' '}
+                        {submittedData.inquiryType === 'cotizacion'
+                          ? 'cotización'
+                          : 'consulta'}{' '}
+                        fue enviada directamente a{' '}
+                        <span className="font-medium text-[#261D22]">
+                          {BRAND_INFO.email}
+                        </span>
+                        . Te responderemos a la brevedad en tu correo{' '}
+                        <span className="font-medium text-[#261D22]">
+                          {submittedData.email.trim()}
+                        </span>
+                        .
+                      </p>
+                    ) : (
+                      <p className="mt-2 text-sm text-[#665B61] leading-relaxed">
+                        Preparamos el resumen de tu{' '}
+                        {submittedData.inquiryType === 'cotizacion'
+                          ? 'cotización'
+                          : 'consulta'}{' '}
+                        dirigido a{' '}
+                        <span className="font-medium text-[#261D22]">
+                          {BRAND_INFO.email}
+                        </span>
+                        . Elige cómo prefieres enviarlo ahora:
+                      </p>
+                    )}
                   </div>
 
                   <pre className="p-4 rounded-xl bg-[#FAF8F6] border border-[#E4DFDA] text-xs text-[#261D22] whitespace-pre-wrap font-sans leading-relaxed">
                     {submittedBody}
                   </pre>
 
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <a
-                      href={submittedMailtoHref}
-                      className="flex-1 min-h-[44px] px-5 py-2.5 rounded-lg bg-[#6F4D60] hover:bg-[#563949] text-white text-sm font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
-                    >
-                      <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Enviar por correo</span>
-                    </a>
+                  {deliveryState === 'sent' ? (
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <a
+                        href={submittedWhatsAppHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 min-h-[44px] px-5 py-2.5 rounded-lg bg-[#6F4D60] hover:bg-[#563949] text-white text-sm font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
+                      >
+                        <MessageCircle
+                          className="w-4 h-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>Complementar por WhatsApp</span>
+                      </a>
 
-                    <a
-                      href={submittedWhatsAppHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 min-h-[44px] px-5 py-2.5 rounded-lg border border-[#E4DFDA] bg-[#FAF8F6] hover:border-[#6F4D60]/45 hover:text-[#6F4D60] text-[#261D22] text-sm font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
-                    >
-                      <MessageCircle
-                        className="w-4 h-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>Enviar por WhatsApp</span>
-                    </a>
-                  </div>
+                      <button
+                        type="button"
+                        onClick={handleReset}
+                        className="flex-1 min-h-[44px] px-5 py-2.5 rounded-lg border border-[#E4DFDA] bg-[#FAF8F6] hover:border-[#6F4D60]/45 hover:text-[#6F4D60] text-[#261D22] text-sm font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer"
+                      >
+                        Enviar otra solicitud
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex flex-col sm:flex-row gap-3">
+                        <a
+                          href={submittedMailtoHref}
+                          className="flex-1 min-h-[44px] px-5 py-2.5 rounded-lg bg-[#6F4D60] hover:bg-[#563949] text-white text-sm font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
+                        >
+                          <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          <span>Enviar por correo</span>
+                        </a>
 
-                  <div className="pt-2 border-t border-[#E4DFDA]">
-                    <button
-                      type="button"
-                      onClick={handleReset}
-                      className="text-xs font-medium text-[#665B61] hover:text-[#261D22] underline underline-offset-4 cursor-pointer"
-                    >
-                      Escribir otra cotización o consulta
-                    </button>
-                  </div>
+                        <a
+                          href={submittedWhatsAppHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 min-h-[44px] px-5 py-2.5 rounded-lg border border-[#E4DFDA] bg-[#FAF8F6] hover:border-[#6F4D60]/45 hover:text-[#6F4D60] text-[#261D22] text-sm font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
+                        >
+                          <MessageCircle
+                            className="w-4 h-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>Enviar por WhatsApp</span>
+                        </a>
+                      </div>
+
+                      <div className="pt-2 border-t border-[#E4DFDA]">
+                        <button
+                          type="button"
+                          onClick={handleReset}
+                          className="text-xs font-medium text-[#665B61] hover:text-[#261D22] underline underline-offset-4 cursor-pointer"
+                        >
+                          Escribir otra cotización o consulta
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="sr-only" aria-hidden="true">
+                    <label htmlFor="contact-website">Sitio web</label>
+                    <input
+                      id="contact-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
+                    />
+                  </div>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E4DFDA]">
                     <div>
                       <h2 className="font-serif text-2xl text-[#261D22]">
@@ -489,16 +637,38 @@ export function ContactPage() {
                     />
                   </div>
 
+                  {formError && (
+                    <p
+                      role="alert"
+                      className="text-xs font-medium text-[#A13A44] bg-[#FBF2F3] border border-[#EBCBD0] rounded-lg px-3.5 py-2.5"
+                    >
+                      {formError}
+                    </p>
+                  )}
+
                   <button
                     type="submit"
-                    className="w-full sm:w-auto min-h-[46px] px-6 py-2.5 rounded-lg bg-[#6F4D60] hover:bg-[#563949] text-white text-sm font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#6F4D60] cursor-pointer"
+                    disabled={isSubmitting}
+                    className="w-full sm:w-auto min-h-[46px] px-6 py-2.5 rounded-lg bg-[#6F4D60] hover:bg-[#563949] disabled:opacity-65 disabled:cursor-not-allowed text-white text-sm font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#6F4D60] cursor-pointer"
                   >
-                    <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      {form.inquiryType === 'cotizacion'
-                        ? 'Preparar cotización'
-                        : 'Preparar consulta'}
-                    </span>
+                    {isSubmitting ? (
+                      <>
+                        <Loader2
+                          className="w-4 h-4 shrink-0 animate-spin"
+                          aria-hidden="true"
+                        />
+                        <span>Enviando...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>
+                          {form.inquiryType === 'cotizacion'
+                            ? 'Enviar cotización'
+                            : 'Enviar consulta'}
+                        </span>
+                      </>
+                    )}
                   </button>
                 </form>
               )}

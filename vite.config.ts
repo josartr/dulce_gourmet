@@ -5,7 +5,11 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
-  const ogBaseUrl = (process.env.APP_URL || '').replace(/\/+$/, '');
+  const vercelUrl =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || '';
+  const rawBaseUrl =
+    process.env.APP_URL || (vercelUrl ? `https://${vercelUrl}` : '');
+  const ogBaseUrl = rawBaseUrl.replace(/\/+$/, '');
 
   return {
     plugins: [
